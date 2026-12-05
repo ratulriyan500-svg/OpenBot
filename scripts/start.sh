@@ -655,6 +655,22 @@ rm -f "$REFUSAL_FILE"
 # bind of the folder does, so on that refusal this makes one and starts the server again. Any other
 # failure stops the start at once, as before.
 start_server() {
+    # The server starts with --no-deps, which bypasses its
+    # depends_on: postgres: condition: service_healthy. Wait until Postgres
+    # resolves and accepts connections first, or the server starts before
+    # Postgres exists on the network and crash-loops with
+    # "getaddrinfo ENOTFOUND postgres".
+    info "  Waiting for Postgres to accept connections..."
+    local tries=0
+    until docker compose exec -T postgres pg_isready >/dev/null 2>&1; do
+        tries=$((tries + 1))
+        if [ "$tries" -ge 60 ]; then
+            red "  Postgres did not accept connections after 120 seconds."
+            red "  Log: docker compose logs postgres"
+            exit 1
+        fi
+        sleep 2
+    done
   COMPOSE_PROGRESS=quiet docker compose up -d --no-deps ${RECREATE[@]+"${RECREATE[@]}"} server \
     >/dev/null 2>"$LOGS/server-start.log"
 }
@@ -732,6 +748,13 @@ JS
 info "4/4  App"
 require_free_or_ours "$APP_PORT" app
 if ! identifies_as_openbot "$APP_PORT" app; then
+    # A fresh clone has no node_modules, so `bun run dev` fails with
+    # "Module not found node_modules/vite/bin/vite.js". Install the app's
+    # dependencies first when they are missing.
+    if [ ! -x app/node_modules/vite/bin/vite.js ]; then
+        info "  Installing app dependencies (bun install)..."
+        (cd app && bun install) || { red "  bun install failed."; exit 1; }
+    fi
   (cd app && bun run dev --port "$APP_PORT" --strictPort) >"$LOGS/app.log" 2>&1 &
 fi
 wait_for_openbot "$APP_PORT" app
