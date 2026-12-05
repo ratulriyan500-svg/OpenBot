@@ -1,0 +1,19 @@
+{
+  "name": "OpenBot",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "postCreateCommand": "command -v bun >/dev/null 2>&1 || npm install -g bun@1.4.5",
+  "postStartCommand": "nohup bash /workspaces/OpenBot/scripts/start.sh > /tmp/openbot-autostart.log 2>&1 &",
+  "forwardPorts": [3001, 3010],
+  "portsAttributes": {
+    "3001": {
+      "label": "OpenBot server",
+      "visibility": "public",
+      "onAutoForward": "openBrowser"
+    },
+    "3010": {
+      "label": "OpenBot app",
+      "visibility": "public",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}
