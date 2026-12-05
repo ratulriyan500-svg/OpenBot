@@ -27,7 +27,8 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private static final String HOME_URL = "https://sturdy-potato-4g5x7pw5w5fq9j4-3001.app.github.dev/";
+    private static final String HOME_URL = "https://legendary-computing-machine-gx5pqvpqg495f69j-3001.app.github.dev/";
+    private static final String BOARD_URL = "https://ratulriyan500-svg.github.io/agent-switch/";
 
     // Current Chrome mobile user-agent, so Google sign-in inside the app is
     // not blocked as an embedded / in-app browser.
@@ -38,6 +39,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private View customView;
+    private View errorView;
     private WebChromeClient.CustomViewCallback customViewCallback;
     private boolean retriedAfterError;
 
@@ -48,6 +50,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
+        setupErrorView();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -88,6 +91,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                hideErrorView();
                 retriedAfterError = false;
                 super.onPageStarted(view, url, favicon);
             }
@@ -97,6 +101,8 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame() && !retriedAfterError) {
                     retriedAfterError = true;
                     view.postDelayed(() -> view.loadUrl(HOME_URL), 2000);
+                } else if (request.isForMainFrame()) {
+                    showErrorView();
                 }
                 super.onReceivedError(view, request, error);
             }
@@ -228,6 +234,53 @@ public class MainActivity extends Activity {
             ((WebChromeClient) webView.getWebChromeClient()).onHideCustomView();
         }
     }
+
+    private void setupErrorView() {
+        errorView = buildErrorView();
+        addContentView(errorView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        errorView.setVisibility(View.GONE);
+    }
+    private View buildErrorView() {
+        float d = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        layout.setGravity(android.view.Gravity.CENTER);
+        layout.setBackgroundColor(0xFF060A08);
+        int pad = (int) (24 * d);
+        layout.setPadding(pad, pad, pad, pad);
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText("OpenBot isn't answering");
+        title.setTextColor(0xFFEAF3E7);
+        title.setTextSize(22);
+        title.setGravity(android.view.Gravity.CENTER);
+        layout.addView(title);
+        android.widget.TextView sub = new android.widget.TextView(this);
+        sub.setText("The codespace may be asleep or offline. Wake it from the switch board, or try again.");
+        sub.setTextColor(0xFF8FA396);
+        sub.setTextSize(15);
+        sub.setGravity(android.view.Gravity.CENTER);
+        android.widget.LinearLayout.LayoutParams sp = new android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        sp.topMargin = (int) (12 * d);
+        sp.bottomMargin = (int) (24 * d);
+        layout.addView(sub, sp);
+        android.widget.LinearLayout.LayoutParams bp = new android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        bp.bottomMargin = (int) (12 * d);
+        android.widget.Button retry = new android.widget.Button(this);
+        retry.setText("TRY AGAIN");
+        retry.setTextColor(0xFF0B120C);
+        retry.setBackgroundColor(0xFFA7F432);
+        retry.setOnClickListener(v -> { hideErrorView(); retriedAfterError = false; webView.loadUrl(HOME_URL); });
+        layout.addView(retry, bp);
+        android.widget.Button board = new android.widget.Button(this);
+        board.setText("OPEN AGENT SWITCH");
+        board.setTextColor(0xFFEAF3E7);
+        board.setBackgroundColor(0xFF122619);
+        board.setOnClickListener(v -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(BOARD_URL))); } catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "No browser found", Toast.LENGTH_SHORT).show(); } });
+        layout.addView(board, bp);
+        return layout;
+    }
+    private void showErrorView() { if (errorView != null) { errorView.setVisibility(View.VISIBLE); } }
+    private void hideErrorView() { if (errorView != null) { errorView.setVisibility(View.GONE); } }
 
     @Override
     protected void onDestroy() {

@@ -49,10 +49,10 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v1.0
-          name: OpenBot App v1.0
+          tag_name: app-v1.1
+          name: OpenBot App v1.1
           files: android-app/app/build/outputs/apk/debug/app-debug.apk
           body: |
             OpenBot Android app (debug APK).
-            WebView wrapper for https://sturdy-potato-4g5x7pw5w5fq9j4-3001.app.github.dev/
+            WebView wrapper for https://legendary-computing-machine-gx5pqvpqg495f69j-3001.app.github.dev/
           fail_on_unmatched_files: true
