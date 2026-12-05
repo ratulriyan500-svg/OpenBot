@@ -2,7 +2,7 @@
   "name": "OpenBot",
   "image": "mcr.microsoft.com/devcontainers/universal:2",
   "postCreateCommand": "command -v bun >/dev/null 2>&1 || npm install -g bun@1.4.5",
-  "postStartCommand": "setsid nohup bash /workspaces/OpenBot/scripts/start.sh > /tmp/openbot-autostart.log 2>&1 < /dev/null &",
+  "postStartCommand": "setsid nohup bash /workspaces/OpenBot/scripts/start.sh > /tmp/openbot-autostart.log 2>&1 < /dev/null & setsid nohup bash /workspaces/OpenBot/scripts/watchdog.sh > /tmp/openbot-watchdog-launch.log 2>&1 < /dev/null &",
   "forwardPorts": [
     3001,
     3010
@@ -18,5 +18,6 @@
       "visibility": "public",
       "onAutoForward": "openBrowser"
     }
-  }
+  },
+  "postAttachCommand": "pgrep -f \"scripts/watchdo[g].sh\" >/dev/null 2>&1 || setsid nohup bash /workspaces/OpenBot/scripts/watchdog.sh > /tmp/openbot-watchdog-launch.log 2>&1 < /dev/null &"
 }
